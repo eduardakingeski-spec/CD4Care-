@@ -1,0 +1,153 @@
+	
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>CD4Care</title>
+<style>
+body {
+  font-family: Arial;
+  max-width: 700px;
+  margin: auto;
+}
+
+input, button {
+  margin: 5px;
+  padding: 8px;
+}
+
+.card {
+  border: 1px solid #ccc;
+  padding: 10px;
+  margin-top: 10px;
+}
+
+h2 {
+  margin-top: 20px;
+}
+</style>
+</head>
+<body>
+<h1>CD4Care</h1>
+<h2>Cadastro de Paciente</h2>
+<input id="nome" placeholder="Nome">
+<input id="idade" type="number" placeholder="Idade">
+<button onclick="cadastrar()">Cadastrar</button>
+<h2>Pacientes</h2>
+<div id="pacientes"></div>
+<hr>
+<h2>Exames do Paciente</h2>
+<div id="pacienteSelecionado"></div>
+<input id="cd4" type="number" placeholder="CD4">
+<input id="carga" placeholder="Carga Viral">
+<button onclick="adicionarExame()">Adicionar Exame</button>
+<div id="exames"></div>
+<script>
+let pacienteAtual = null;
+
+function pegarDados() {
+  return JSON.parse(localStorage.getItem("pacientes")) || [];
+}
+
+function salvarDados(dados) {
+  localStorage.setItem("pacientes", JSON.stringify(dados));
+}
+
+function cadastrar() {
+  let nome = document.getElementById("nome").value;
+  let idade = document.getElementById("idade").value;
+
+  if (!nome || !idade) {
+    alert("Preencha tudo");
+    return;
+  }
+
+  let pacientes = pegarDados();
+
+  pacientes.push({
+    nome,
+    idade,
+    exames: []
+  });
+
+  salvarDados(pacientes);
+  renderPacientes();
+}
+
+function renderPacientes() {
+  let div = document.getElementById("pacientes");
+  div.innerHTML = "";
+
+  let pacientes = pegarDados();
+
+  pacientes.forEach((p, i) => {
+    div.innerHTML += `
+      <div class="card">
+        <b>${p.nome}</b> (${p.idade} anos)
+        <br>
+        <button onclick="selecionar(${i})">Abrir</button>
+      </div>
+    `;
+  });
+}
+
+function selecionar(index) {
+  pacienteAtual = index;
+  let pacientes = pegarDados();
+
+  document.getElementById("pacienteSelecionado").innerText =
+    "Paciente: " + pacientes[index].nome;
+
+  renderExames();
+}
+
+function adicionarExame() {
+  if (pacienteAtual === null) {
+    alert("Selecione um paciente");
+    return;
+  }
+
+  let cd4 = document.getElementById("cd4").value;
+  let carga = document.getElementById("carga").value;
+
+  if (!cd4 || !carga) {
+    alert("Preencha tudo");
+    return;
+  }
+
+  let pacientes = pegarDados();
+
+  pacientes[pacienteAtual].exames.push({
+    cd4,
+    carga,
+    data: new Date().toLocaleDateString()
+  });
+
+  salvarDados(pacientes);
+  renderExames();
+}
+
+function renderExames() {
+  let div = document.getElementById("exames");
+  div.innerHTML = "";
+
+  let pacientes = pegarDados();
+  let exames = pacientes[pacienteAtual].exames;
+
+  exames.forEach(e => {
+    div.innerHTML += `
+      <div class="card">
+        CD4: ${e.cd4} | Carga Viral: ${e.carga}
+        <br>
+        Data: ${e.data}
+      </div>
+    `;
+  });
+}
+
+renderPacientes();
+</script>
+</body>
+</html>
+:::
