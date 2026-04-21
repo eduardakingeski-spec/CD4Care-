@@ -1,5 +1,3 @@
-	
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,44 +5,159 @@
 <title>CD4Care</title>
 <style>
 body {
-  font-family: Arial;
-  max-width: 700px;
-  margin: auto;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(135deg, #ffe6e6, #ffffff);
 }
 
-input, button {
-  margin: 5px;
-  padding: 8px;
+/* TELA INICIAL */
+.tela-inicial {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card-inicial {
+  background: white;
+  width: 320px;
+  border-radius: 30px;
+  padding: 40px 20px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.logo {
+  width: 180px;
+  margin-bottom: 30px;
+}
+
+.botao-acessar {
+  background: linear-gradient(90deg, #ff1a1a, #cc0000);
+  color: white;
+  padding: 15px;
+  border-radius: 30px;
+  border: none;
+  width: 100%;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(255,0,0,0.3);
+}
+
+/* APP */
+.app {
+  display: none;
+}
+
+/* MENU */
+.sidebar {
+  width: 220px;
+  background: linear-gradient(180deg, #ff1a1a, #b30000);
+  color: white;
+  height: 100vh;
+  padding: 20px;
+  position: fixed;
+}
+
+.sidebar h2 {
+  margin-bottom: 30px;
+}
+
+.menu-item {
+  background: rgba(255,255,255,0.15);
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+/* CONTEÚDO */
+.content {
+  margin-left: 240px;
+  padding: 30px;
 }
 
 .card {
-  border: 1px solid #ccc;
-  padding: 10px;
-  margin-top: 10px;
+  background: white;
+  padding: 15px;
+  border-radius: 15px;
+  margin-top: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
 }
 
-h2 {
-  margin-top: 20px;
+input {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  margin: 5px;
+}
+
+button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 25px;
+  background: linear-gradient(90deg, #ff1a1a, #cc0000);
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(255,0,0,0.3);
+}
+
+h1 {
+  color: #cc0000;
 }
 </style>
 </head>
 <body>
-<h1>CD4Care</h1>
-<h2>Cadastro de Paciente</h2>
+<!-- TELA INICIAL -->
+<div class="tela-inicial" id="telaInicial">
+  <div class="card-inicial">
+    <img src="logo.png.jpg" class="logo">
+    <button class="botao-acessar" onclick="entrar()">Acessar</button>
+  </div>
+</div>
+<!-- APP -->
+<div class="app" id="app">
+  <div class="sidebar">
+    <h2>CD4Care</h2>
+    <div class="menu-item">🏠 Início</div>
+    <div class="menu-item">💊 Medicação</div>
+    <div class="menu-item">🧪 Exames</div>
+    <div class="menu-item">👨‍⚕️ Médico</div>
+    <div class="menu-item">❓ Dúvidas</div>
+  </div>
+  <div class="content">
+
+<h1>Cadastro de Paciente</h1>
+
 <input id="nome" placeholder="Nome">
 <input id="idade" type="number" placeholder="Idade">
 <button onclick="cadastrar()">Cadastrar</button>
+
 <h2>Pacientes</h2>
 <div id="pacientes"></div>
+
 <hr>
-<h2>Exames do Paciente</h2>
+
+<h2>Exames</h2>
 <div id="pacienteSelecionado"></div>
+
 <input id="cd4" type="number" placeholder="CD4">
 <input id="carga" placeholder="Carga Viral">
 <button onclick="adicionarExame()">Adicionar Exame</button>
-<div id="exames"></div>
+
+<div id="exames"></div>  </div>
+</div>
 <script>
 let pacienteAtual = null;
+
+function entrar() {
+  document.getElementById("telaInicial").style.display = "none";
+  document.getElementById("app").style.display = "block";
+}
 
 function pegarDados() {
   return JSON.parse(localStorage.getItem("pacientes")) || [];
@@ -58,18 +171,10 @@ function cadastrar() {
   let nome = document.getElementById("nome").value;
   let idade = document.getElementById("idade").value;
 
-  if (!nome || !idade) {
-    alert("Preencha tudo");
-    return;
-  }
+  if (!nome || !idade) return alert("Preencha tudo");
 
   let pacientes = pegarDados();
-
-  pacientes.push({
-    nome,
-    idade,
-    exames: []
-  });
+  pacientes.push({ nome, idade, exames: [] });
 
   salvarDados(pacientes);
   renderPacientes();
@@ -85,7 +190,7 @@ function renderPacientes() {
     div.innerHTML += `
       <div class="card">
         <b>${p.nome}</b> (${p.idade} anos)
-        <br>
+        <br><br>
         <button onclick="selecionar(${i})">Abrir</button>
       </div>
     `;
@@ -103,18 +208,12 @@ function selecionar(index) {
 }
 
 function adicionarExame() {
-  if (pacienteAtual === null) {
-    alert("Selecione um paciente");
-    return;
-  }
+  if (pacienteAtual === null) return alert("Selecione um paciente");
 
   let cd4 = document.getElementById("cd4").value;
   let carga = document.getElementById("carga").value;
 
-  if (!cd4 || !carga) {
-    alert("Preencha tudo");
-    return;
-  }
+  if (!cd4 || !carga) return alert("Preencha tudo");
 
   let pacientes = pegarDados();
 
@@ -133,7 +232,9 @@ function renderExames() {
   div.innerHTML = "";
 
   let pacientes = pegarDados();
-  let exames = pacientes[pacienteAtual].exames;
+  if (pacienteAtual === null) return;
+
+let exames = pacientes[pacienteAtual].exames;
 
   exames.forEach(e => {
     div.innerHTML += `
@@ -149,5 +250,3 @@ function renderExames() {
 renderPacientes();
 </script>
 </body>
-</html>
-:::
